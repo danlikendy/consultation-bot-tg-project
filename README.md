@@ -1,0 +1,82 @@
+# Юридический чат-бот (consultation-bot-tg)
+
+RAG-чат-бот для справочной и консультационной юридической помощи в Telegram: опора на документы, evidence-first поведение и контур безопасности (guardrails).
+
+## Ключевые принципы
+
+- **RAG**: генерация с опорой на источники — поиск по базе документов перед ответом.
+- **Evidence-first**: бот не даёт уверенных советов без подтверждающих фрагментов; при недостатке данных — уточнение или отказ.
+- **Guardrails**: запрет категоричных гарантий, обязательные оговорки, отказ/эскалация при рисковых запросах.
+
+## Структура репозитория
+
+```
+consultation-bot-tg-project/
+├── docs/                    # Документация и артефакты
+│   ├── architecture.md      # Референс-архитектура
+│   ├── policy.md            # Policy безопасности
+│   └── applicability-map.md # Карта применимости
+├── src/
+│   ├── bot/                 # Telegram-бот (интерфейс)
+│   ├── core/                # Конфиг, типы, логирование
+│   ├── rag/                 # Поиск и генерация (RAG)
+│   ├── policy/              # Ограничители, эскалация, логирование
+│   └── corpus/              # Корпус документов, индексация
+├── data/                    # Данные (корпус, векторный индекс)
+├── experiments/             # Конфигурации и скрипты экспериментов
+├── tests/
+├── config.yaml
+├── requirements.txt
+└── README.md
+```
+
+## Требования
+
+- Python 3.10+
+- Telegram Bot Token (получить у [@BotFather](https://t.me/BotFather))
+- Опционально: OpenAI API key или локальная LLM для генерации
+
+## Установка и запуск
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+# Скопировать конфиг и заполнить: telegram.token (или export TELEGRAM_BOT_TOKEN), при необходимости openai.api_key
+cp config.example.yaml config.yaml
+# ... отредактировать config.yaml ...
+python -m src.bot.main
+```
+
+Запуск из корня проекта (PYTHONPATH задаётся автоматически при `python -m`).
+
+### Docker
+
+```bash
+docker build -t consultation-bot .
+docker run -e TELEGRAM_BOT_TOKEN=your_token consultation-bot
+```
+
+## Индексация корпуса
+
+Перед первым запуском бота (или после обновления документов):
+
+```bash
+python -m src.corpus.ingest
+```
+
+## Эксперименты (no-RAG / RAG / hybrid)
+
+```bash
+python -m experiments.run_experiments --config experiments/configs/default.yaml
+```
+
+## Документация
+
+- [Референс-архитектура](docs/architecture.md)
+- [Policy безопасности](docs/policy.md)
+- [Карта применимости](docs/applicability-map.md)
+
+## Лицензия
+
+Проект выполнен в рамках ВТСК. Репозиторий: https://github.com/danlikendy/consultation-bot-tg-project

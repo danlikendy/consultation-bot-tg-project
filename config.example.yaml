@@ -1,0 +1,32 @@
+# Скопировать в config.yaml и заполнить секреты
+
+telegram:
+  token: "YOUR_BOT_TOKEN"
+
+rag:
+  embedding_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  top_k: 5
+  chunk_size: 512
+  chunk_overlap: 64
+
+llm:
+  provider: "openai"  # openai | local (placeholder)
+  model: "gpt-4o-mini"
+  api_key: "YOUR_OPENAI_API_KEY"
+  max_tokens: 1024
+  temperature: 0.3
+
+policy:
+  require_sources_for_advice: true
+  max_risk_for_direct_answer: "medium"
+  disclaimer_required: true
+
+paths:
+  corpus_dir: "data/corpus"
+  vector_store_path: "data/vector_store"
+  logs_dir: "logs"
+  experiments_output: "experiments/outputs"
+
+logging:
+  level: "INFO"
+  format: "json"
