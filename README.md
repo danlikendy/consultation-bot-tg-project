@@ -50,6 +50,36 @@ python -m src.bot.main
 
 Запуск из корня проекта (PYTHONPATH задаётся автоматически при `python -m`).
 
+## Запуск и перезапуск бота
+
+**Первый запуск или после изменений в коде/конфиге:**
+
+```bash
+cd /Users/luvgreyair/consultation-bot-tg-project
+source .venv/bin/activate
+PYTHONPATH=. python -m src.bot.main
+```
+
+Окно терминала не закрывать — бот работает пока процесс запущен. Остановка: `Ctrl+C`.
+
+**Перезапуск (остановить старый процесс и запустить снова):**
+
+1. В терминале, где запущен бот, нажать `Ctrl+C`.
+2. Снова выполнить:
+   ```bash
+   cd /Users/luvgreyair/consultation-bot-tg-project
+   PYTHONPATH=. .venv/bin/python -m src.bot.main
+   ```
+
+Либо в другом терминале завершить процесс и запустить заново:
+```bash
+pkill -f "python -m src.bot.main"
+cd /Users/luvgreyair/consultation-bot-tg-project
+PYTHONPATH=. .venv/bin/python -m src.bot.main
+```
+
+После смены `config.yaml` (токен, ключи, список админов) нужен перезапуск. Правила в `data/admin/policy_overrides.yaml` и новые документы в корпусе подхватываются без перезапуска (для корпуса после добавления файлов отправь боту `/reindex` от имени админа).
+
 ### Docker
 
 ```bash

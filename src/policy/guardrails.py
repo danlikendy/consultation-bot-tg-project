@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import List, Tuple
 
 from src.core.config import get_config
+from src.policy.overrides import get_disclaimer_text, get_safe_refusal_message
 
 
 FORBIDDEN_PATTERNS = [
@@ -14,12 +15,12 @@ FORBIDDEN_PATTERNS = [
     r"обязательно\s+(выигра|отменят|признают)",
     r"точно\s+(получите|будет)",
 ]
-DISCLAIMER_MARKERS = [
+DISCLAIMER_MARKERS = (
     "не является юридической консультацией",
     "обратитесь к юристу",
     "рекомендуется обратиться к специалисту",
     "не юридическая консультация",
-]
+)
 
 
 @dataclass
@@ -47,7 +48,7 @@ def check_response(
             rejection = f"forbidden_phrase:{pat}"
             break
     if rejection:
-        text = _safe_refusal_message()
+        text = get_safe_refusal_message()
         return GuardrailResult(
             passed=False,
             final_text=text,
@@ -56,7 +57,7 @@ def check_response(
         )
     has_disclaimer = any(m in text.lower() for m in DISCLAIMER_MARKERS)
     if (cfg.disclaimer_required or require_disclaimer) and not has_disclaimer:
-        text = text.rstrip() + "\n\n" + _default_disclaimer()
+        text = text.rstrip() + "\n\n" + get_disclaimer_text()
         return GuardrailResult(
             passed=True,
             final_text=text,
@@ -65,15 +66,3 @@ def check_response(
     return GuardrailResult(passed=True, final_text=text)
 
 
-def _safe_refusal_message() -> str:
-    return (
-        "По правилам безопасности я не могу дать ответ в такой формулировке. "
-        "Рекомендую обратиться к юристу для получения консультации."
-    )
-
-
-def _default_disclaimer() -> str:
-    return (
-        "Данный ответ носит справочный характер и не является юридической консультацией. "
-        "При необходимости обратитесь к специалисту."
-    )

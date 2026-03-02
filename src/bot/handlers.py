@@ -9,16 +9,7 @@ from src.rag.retriever import Retriever
 from src.policy.router import route_request
 from src.policy.guardrails import check_response
 from src.policy.logging import log_decision, log_refusal, log_escalation
-
-
-REFUSAL_MESSAGE = (
-    "По имеющимся данным и правилам безопасности я не могу дать однозначный ответ. "
-    "Рекомендую уточнить вопрос или обратиться к юристу."
-)
-ESCALATION_MESSAGE = (
-    "Ваш запрос относится к категории с повышенным риском. "
-    "Рекомендуется обратиться к юристу. При необходимости вы можете запросить передачу вопроса специалисту."
-)
+from src.policy.overrides import get_escalation_message, get_refusal_message
 
 
 def handle_user_message(
@@ -54,11 +45,11 @@ def handle_user_message(
 
     if ctx.chosen_strategy == ResponseStrategy.ESCALATION:
         log_escalation(request_id, ctx.escalation_reason or "high_risk", user_id=user_id)
-        return ESCALATION_MESSAGE
+        return get_escalation_message()
 
     if ctx.chosen_strategy == ResponseStrategy.REFUSAL:
         log_refusal(request_id, ctx.refusal_reason or "policy", user_id=user_id)
-        return REFUSAL_MESSAGE
+        return get_refusal_message()
 
     pipeline = RAGPipeline()
     result = pipeline.run(text, require_sources=cfg.policy.require_sources_for_advice)

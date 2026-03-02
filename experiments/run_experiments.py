@@ -2,6 +2,8 @@
 Скрипт прогона экспериментов: no-RAG / RAG / hybrid.
 Собирает метрики и пишет таблицы в experiments/outputs.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import sys

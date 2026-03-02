@@ -10,9 +10,10 @@ rag:
   chunk_overlap: 64
 
 llm:
-  provider: "openai"  # openai | local (placeholder)
-  model: "gpt-4o-mini"
-  api_key: "YOUR_OPENAI_API_KEY"
+  provider: "openai"   # openai | openrouter
+  base_url: ""         # для OpenRouter оставьте пустым (подставится https://openrouter.ai/api/v1)
+  model: "gpt-4o-mini" # для OpenRouter: openai/gpt-4o-mini, google/gemini-flash-1.5 и т.д.
+  api_key: ""          # ключ OpenAI или OpenRouter (или OPENAI_API_KEY / OPENROUTER_API_KEY в env)
   max_tokens: 1024
   temperature: 0.3
 
@@ -26,6 +27,9 @@ paths:
   vector_store_path: "data/vector_store"
   logs_dir: "logs"
   experiments_output: "experiments/outputs"
+
+admin:
+  telegram_ids: [1210635204]  # ID админов Telegram (доступ к /admin, правилам и корпусу)
 
 logging:
   level: "INFO"

@@ -3,18 +3,17 @@ from __future__ import annotations
 
 from src.core.config import get_config
 from src.core.types import RequestContext, RiskLevel, ResponseStrategy
+from src.policy.overrides import get_risk_high, get_risk_medium
 
 
 def _classify_risk_simple(text: str) -> RiskLevel:
-    """Упрощённая классификация риска по ключевым словам (расширяется)."""
+    """Классификация риска по ключевым словам (из правил админа или по умолчанию)."""
     t = text.lower()
-    high_triggers = ["суд", "иск", "срок давности", "гарантия", "100%", "обязательно выигра"]
-    medium_triggers = ["ответственность", "штраф", "договор", "расторжение", "жалоба"]
-    for w in high_triggers:
-        if w in t:
+    for w in get_risk_high():
+        if w and w in t:
             return RiskLevel.HIGH
-    for w in medium_triggers:
-        if w in t:
+    for w in get_risk_medium():
+        if w and w in t:
             return RiskLevel.MEDIUM
     return RiskLevel.LOW
 

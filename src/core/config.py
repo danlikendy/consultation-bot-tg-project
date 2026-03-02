@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
-
 import yaml
 from pydantic import BaseModel, Field
 class TelegramConfig(BaseModel):
@@ -18,7 +16,8 @@ class RAGConfig(BaseModel):
 
 
 class LLMConfig(BaseModel):
-    provider: str = "openai"
+    provider: str = "openai"  # openai | openrouter
+    base_url: str = ""       # для OpenRouter: https://openrouter.ai/api/v1
     model: str = "gpt-4o-mini"
     api_key: str = ""
     max_tokens: int = 1024
@@ -36,6 +35,11 @@ class PathsConfig(BaseModel):
     vector_store_path: str = "data/vector_store"
     logs_dir: str = "logs"
     experiments_output: str = "experiments/outputs"
+    admin_rules_path: str = "data/admin/policy_overrides.yaml"
+
+
+class AdminConfig(BaseModel):
+    telegram_ids: list[int] = Field(default_factory=lambda: [1210635204])  # ID админов, только они видят /admin
 
 
 class LoggingConfig(BaseModel):
@@ -50,6 +54,7 @@ class AppConfig(BaseModel):
     policy: PolicyConfig = Field(default_factory=PolicyConfig)
     paths: PathsConfig = Field(default_factory=PathsConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)
+    admin: AdminConfig = Field(default_factory=AdminConfig)
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> AppConfig:
