@@ -1,6 +1,6 @@
 # Evidence-aware RAG · Retrieval and abstention
 
-[Interactive study](docs/index.html) · [Experiment](experiments/run_experiments.py) · [Routing tests](tests/test_evidence_gate.py)
+[Interactive study](https://danlikendy.github.io/consultation-bot-tg-project/) · [Experiment](experiments/run_experiments.py) · [Routing tests](tests/test_evidence_gate.py)
 
 How often does an assistant proceed when a passage lacks attribution? The offline runner compares no retrieval, retrieval with nonempty context, and retrieval restricted to passages with a source ID. Each query uses at most one retrieval per mode. Production routing retains its configured policy.
 
