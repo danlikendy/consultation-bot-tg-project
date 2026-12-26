@@ -1,4 +1,12 @@
-# Юридический чат-бот (consultation-bot-tg)
+# Evidence-aware RAG · Retrieval and abstention
+
+[Interactive study](docs/index.html) · [Experiment](experiments/run_experiments.py) · [Routing tests](tests/test_evidence_gate.py)
+
+How often does an assistant proceed when a passage lacks attribution? The offline runner compares no retrieval, retrieval with nonempty context, and retrieval restricted to passages with a source ID. Each query uses at most one retrieval per mode. Production routing retains its configured policy.
+
+Run `python -m unittest discover -s tests -p test_evidence_gate.py` without API credentials. The full experiment requires the configured corpus and dependencies. Use synthetic prompts only. Outputs may contain question text and answer excerpts. Source counts cannot establish factual support. Generated responses include possible fallback text. No measured advantage is claimed.
+
+## Прототип Telegram-бота
 
 RAG-чат-бот для справочной и консультационной юридической помощи в Telegram: опора на документы, evidence-first поведение и контур безопасности (guardrails).
 

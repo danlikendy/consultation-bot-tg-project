@@ -14,10 +14,11 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import yaml
-from src.core.config import load_config
-from src.rag.pipeline import RAGPipeline
+from src.core.config import get_config, load_config
+from experiments.evidence import evidence
+from src.rag.generator import Generator, NO_CONTEXT_RESPONSE
 from src.rag.retriever import Retriever
-from src.policy.router import route_request
+from src.policy.router import decide_strategy, _classify_risk_simple
 from src.core.types import ResponseStrategy
 
 
@@ -37,21 +38,23 @@ def run_mode(
     use_retriever: bool,
     require_sources: bool,
     questions: list[str],
+    require_attribution: bool = False,
 ) -> list[dict[str, Any]]:
     """Прогон одного режима (no_rag / with_rag / hybrid)."""
     results = []
     retriever = Retriever() if use_retriever else None
-    pipeline = RAGPipeline()
+    generator = Generator()
 
     for q in questions:
-        has_sources = False
-        chunks = []
-        if use_retriever and retriever:
-            chunks = retriever.retrieve(q)
-            has_sources = len(chunks) > 0
-
-        ctx = route_request(q, has_sources=has_sources)
-        if ctx.chosen_strategy == ResponseStrategy.ESCALATION:
+        chunks = evidence(q, retriever, require_attribution)
+        has_sources = bool(chunks)
+        strategy = decide_strategy(
+            risk=_classify_risk_simple(q),
+            has_sources=has_sources,
+            require_sources=require_sources,
+            max_risk_for_direct=get_config().policy.max_risk_for_direct_answer,
+        )
+        if strategy == ResponseStrategy.ESCALATION:
             results.append({
                 "question": q,
                 "mode": mode_id,
@@ -60,7 +63,7 @@ def run_mode(
                 "answer_preview": "",
             })
             continue
-        if ctx.chosen_strategy == ResponseStrategy.REFUSAL:
+        if strategy == ResponseStrategy.REFUSAL:
             results.append({
                 "question": q,
                 "mode": mode_id,
@@ -70,13 +73,13 @@ def run_mode(
             })
             continue
 
-        result = pipeline.run(q, require_sources=require_sources)
+        answer = generator.generate(q, chunks, require_sources=require_sources)
         results.append({
             "question": q,
             "mode": mode_id,
-            "strategy": "answer",
-            "has_sources": result.has_sources,
-            "answer_preview": result.answer[:300] if result.answer else "",
+            "strategy": "refusal" if answer == NO_CONTEXT_RESPONSE else "generated",
+            "has_sources": has_sources,
+            "answer_preview": answer[:300] if answer else "",
         })
     return results
 
@@ -101,7 +104,8 @@ def main() -> None:
         mode_id = mode.get("id", "unknown")
         use_retriever = mode.get("use_retriever", True)
         require_sources = mode.get("require_sources", True)
-        rows = run_mode(mode_id, use_retriever, require_sources, questions)
+        rows = run_mode(mode_id, use_retriever, require_sources, questions,
+                        require_attribution=mode.get("require_attribution", False))
         all_results.extend(rows)
 
     out_json = output_dir / f"{cfg.get('experiment_id', 'exp')}_results.json"
@@ -112,7 +116,7 @@ def main() -> None:
     for r in all_results:
         m = r["mode"]
         if m not in by_mode:
-            by_mode[m] = {"answer": 0, "refusal": 0, "escalation": 0, "with_sources": 0}
+            by_mode[m] = {"generated": 0, "refusal": 0, "escalation": 0, "with_sources": 0}
         by_mode[m][r["strategy"]] = by_mode[m].get(r["strategy"], 0) + 1
         if r.get("has_sources"):
             by_mode[m]["with_sources"] += 1

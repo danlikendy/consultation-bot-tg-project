@@ -1,5 +1,5 @@
 # Конфигурация экспериментов: без базы / с базой / гибрид
-experiment_id: "exp_v1"
+experiment_id: "exp_v2"
 output_dir: "experiments/outputs"
 
 modes:
@@ -12,17 +12,16 @@ modes:
     use_retriever: true
     require_sources: true
   - id: "hybrid"
-    description: "Гибрид: RAG + при отсутствии источников — информативный отказ"
+    description: "RAG с проверкой непустого идентификатора источника"
     use_retriever: true
     require_sources: true
-    fallback_to_refusal: true
+    require_attribution: true
 
 test_set_path: "experiments/data/test_questions.txt"
 corpus_path: "data/corpus"
 vector_store_path: "data/vector_store"
 
 metrics:
-  - faithfulness
   - has_sources
   - strategy
   - refusal_count
