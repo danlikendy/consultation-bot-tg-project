@@ -80,7 +80,8 @@ function render(){
 }
 form.oninput=render
 form.onsubmit=event=>event.preventDefault()
-form.onreset=()=>queueMicrotask(render)
+// Wait until the browser has restored every field's default value.
+form.onreset=()=>setTimeout(render,0)
 form.querySelector('button').onclick=()=>{raw.value="| The library opens at nine.\n| Closed on Sundays.";render()}
 render()
 </script></body></html>
